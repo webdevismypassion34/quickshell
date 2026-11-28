@@ -9,7 +9,7 @@ Button {
   signal accepted(string path)
 
   border.width: 1
-  text: value
+  text: `󰝰 ${value}`
 
   onClicked: folderDialog.open()
 

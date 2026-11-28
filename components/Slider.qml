@@ -6,64 +6,48 @@ Row {
 
   height: Theme.fontSize * 2
 
-  spacing: 10
+  spacing: 12
 
   property real value: min
   property real min: 0
   property real max: 100
   property real step: 1
+  property int trackWidth: 100
+  property string units: ''
   signal moved
 
-  TextMetrics {
-    id: tm
-
-    font {
-      family: Theme.fontFamily
-      pixelSize: Theme.fontSize
-    }
-
-    readonly property string min: (root.min + root.step).toString()
-    readonly property string max: (root.max - root.step).toString()
-
-    text: min.length > max.length ? min : max
-  }
-
-  Label {
-    text: root.value
-    anchors.verticalCenter: parent.verticalCenter
-    width: tm.advanceWidth
-  }
+  readonly property int places: String(step).split('.')[1]?.length ?? 0
 
   Item {
     id: slider
 
     anchors.verticalCenter: parent.verticalCenter
 
-    height: 12
-    width: 100
+    height: 14
+    width: root.trackWidth
 
     Rectangle {
-      color: Theme.surface1
+      color: Theme.surface0
       width: slider.width
-      height: slider.height / 1.5
+      height: 4
       anchors.verticalCenter: parent.verticalCenter
-      radius: Theme.rounding
+      radius: Infinity
     }
 
     Rectangle {
       id: filled
-      color: Theme.surface2
+      color: Theme.accent
       width: slider.width * (root.value - root.min) / (root.max - root.min)
-      height: slider.height / 1.5
-      radius: Theme.rounding
+      height: 4
+      radius: Infinity
       anchors.verticalCenter: parent.verticalCenter
     }
 
     Rectangle {
       width: slider.height
       height: width
-      radius: Theme.rounding
-      color: Theme.overlay0
+      radius: Infinity
+      color: Theme.fg
       x: filled.width - width / 2
     }
 
@@ -89,5 +73,12 @@ Row {
           update(e.x)
       }
     }
+  }
+
+  Label {
+    text: root.value.toFixed(root.places) + (root.units ? ' ' + root.units : '')
+    anchors.verticalCenter: parent.verticalCenter
+    horizontalAlignment: Text.AlignRight
+    width: 48
   }
 }

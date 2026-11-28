@@ -10,7 +10,6 @@
 - osd for vol and brightness
 - make templates for vsc, gtk, spicetify
 - add border style, similar to celestia
-- overlay for discord (calls and messages)
 - more for search menu thing
   - on top of searching for apps, run commands (and search) by doing `>` first (?)
   - add customizable list of prefixes --> command map (e.g. `@` > `librewolf "%S"`)

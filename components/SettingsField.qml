@@ -1,24 +1,104 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
 import ".."
 
-// field<{ key: string, label: string, min?: number, max?: number }>
-
-SettingsRow {
+Item {
   id: root
 
   required property var target
-  required property var field
+  required property string field
+  required property var setting
 
-  label: field.label
+  readonly property bool modified: root.target[root.field] != loader.item.value
+
+  implicitWidth: label.implicitWidth + 5 + loader.implicitWidth
+  implicitHeight: Math.max(label.implicitHeight, loader.implicitHeight)
 
   function commit() {
-    root.target[root.field.key] = numberInput.value
+    root.target[root.field] = loader.item.value
   }
 
-  Slider {
-    id: numberInput
+  Label {
+    id: label
 
-    value: root.target[root.field.key]
-    min: root.field.min ?? -Infinity
-    max: root.field.max ?? Infinity
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    text: root.setting.label
+
+    font.italic: root.modified
+  }
+
+  Rectangle {
+    color: Theme.accent
+    width: 6
+    height: width
+    radius: Infinity
+    visible: root.modified
+    anchors {
+      left: label.right
+      leftMargin: 8
+      verticalCenter: label.verticalCenter
+    }
+  }
+
+  Loader {
+    id: loader
+
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: loader.implicitWidth
+
+    sourceComponent: ({
+        slider: sliderComponent,
+        toggle: toggleComponent,
+        select: selectComponent,
+        dir: dirComponent
+      })[root.setting.type]
+
+    Component {
+      id: sliderComponent
+
+      Slider {
+        min: root.setting.data?.min ?? -Infinity
+        max: root.setting.data?.max ?? Infinity
+        step: root.setting.data?.step ?? 1
+        trackWidth: root.setting.data?.width ?? 200
+        units: root.setting.data?.units ?? ''
+        value: root.target[root.field]
+      }
+    }
+
+    Component {
+      id: toggleComponent
+
+      Toggle {
+        readonly property bool value: checked
+
+        checked: root.target[root.field]
+      }
+    }
+
+    Component {
+      id: selectComponent
+
+      Select {
+        readonly property string value: currentText
+
+        width: root.setting.data?.width ?? 200
+        options: root.setting.data?.options ?? []
+        currentIndex: options.indexOf(root.target[root.field])
+      }
+    }
+
+    Component {
+      id: dirComponent
+
+      DirSelect {
+        value: root.target[root.field]
+
+        onAccepted: path => value = path
+      }
+    }
   }
 }

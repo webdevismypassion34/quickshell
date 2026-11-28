@@ -21,6 +21,19 @@ ComboBox {
     rightPadding: 8
   }
 
+  indicator: Label {
+    x: select.width - width - 12
+    y: select.topPadding + (select.availableHeight - height) / 2
+    text: ""
+    rotation: (select.popup.visible && !select.popup.exit.running) ? 180 : 0
+    color: Theme.fg
+    font.pixelSize: 10
+
+    Behavior on rotation {
+      NumberAnim {}
+    }
+  }
+
   background: Rectangle {
     radius: Theme.rounding
     color: (select.hovered || select.popup.visible) ? Theme.surface0 : Theme.withOpacity(Theme.surface0, 0.6)

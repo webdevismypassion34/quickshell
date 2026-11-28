@@ -6,13 +6,13 @@ Rectangle {
   id: root
 
   property bool checked: false
-  property color accentColor: Theme.green
+  property color accentColor: Theme.accent
   signal toggled(bool checked)
 
-  width: 34
-  height: 20
+  implicitWidth: 34
+  implicitHeight: 20
   radius: height / 2
-  color: checked ? Theme.withOpacity(accentColor, 0.5) : Theme.withOpacity(Theme.bg, 0.5)
+  color: checked ? accentColor : Theme.surface1
 
   Behavior on color {
     ColorAnim {}
@@ -22,7 +22,7 @@ Rectangle {
     width: parent.height - 6
     height: width
     radius: width / 2
-    color: Theme.fg
+    color: root.checked ? Theme.bg : Theme.subtext0
     anchors.verticalCenter: parent.verticalCenter
     x: root.checked ? parent.width - width - 3 : 3
 

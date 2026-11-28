@@ -36,21 +36,21 @@ Column {
       }, (_, i) => get(i, 'fileName'))
   }
 
-  Item {
-    width: parent.width
-    height: 35
-
-    Label {
-      text: "Wallpaper"
-      anchors.verticalCenter: parent.verticalCenter
-    }
+  SettingsHeader {
+    name: 'Wallpaper'
   }
 
   Column {
     spacing: 4
 
-    SettingsRow {
-      label: 'Backend:'
+    Row {
+      spacing: 5
+
+      Label {
+        width: 120
+        anchors.verticalCenter: parent.verticalCenter
+        text: 'Backend:'
+      }
 
       Select {
         id: backendSelect
@@ -61,8 +61,14 @@ Column {
       }
     }
 
-    SettingsRow {
-      label: 'Wallpaper Dir:'
+    Row {
+      spacing: 5
+
+      Label {
+        width: 120
+        anchors.verticalCenter: parent.verticalCenter
+        text: 'Wallpaper Dir:'
+      }
 
       DirSelect {
         value: Settings.wallpaperDir

@@ -17,19 +17,71 @@ Loader {
 
   readonly property var sections: {
     'Global': {
-      icon: '',
-      items: ['Users', 'Theming', 'Wallpaper', 'Defaults',]
+      items: [
+        {
+          name: 'Users',
+          icon: '󰀏'
+        },
+        {
+          name: 'Theming',
+          icon: '󰸌'
+        },
+        {
+          name: 'Wallpaper',
+          icon: '󰥶'
+        },
+        {
+          name: 'Defaults',
+          icon: '󱕂'
+        },
+      ]
     },
     'Hyprland': {
-      icon: '',
-      items: ['Autostart', 'Keybindings', 'Monitors', 'Windowrules', 'Input', 'Environment',]
+      items: [
+        {
+          name: 'Autostart',
+          icon: '󰐥'
+        },
+        {
+          name: 'Keybindings',
+          icon: '󰥻'
+        },
+        {
+          name: 'Monitors',
+          icon: '󰍹'
+        },
+        {
+          name: 'Windowrules',
+          icon: '󱂬'
+        },
+        {
+          name: 'Input',
+          icon: '󰍿'
+        },
+        {
+          name: 'Environment',
+          icon: '󰫧'
+        },
+      ]
     },
     'Quickshell': {
-      icon: '󰧨',
-      items: ['Status Bar', 'App Launcher', 'Notifications',]
+      items: [
+        {
+          name: 'Status Bar',
+          icon: '󰘔'
+        },
+        {
+          name: 'App Launcher',
+          icon: '󰀻'
+        },
+        {
+          name: 'Notifications',
+          icon: '󰂜'
+        },
+      ]
     }
   }
-  property var selectedPage: Object.values(sections)[0].items[0]
+  property var selectedPage: Object.values(sections)[0].items[0].name
   property var selectedSection: Object.entries(sections)[0][0]
 
   function open() {
@@ -55,80 +107,119 @@ Loader {
     }
 
     Row {
-      height: parent.height
-      spacing: 8
+      anchors.fill: parent
 
-      anchors {
-        left: parent.left
-        top: parent.top
-        bottom: parent.bottom
+      Rectangle {
+        id: sidebar
 
-        leftMargin: 8
-        topMargin: 8
-        bottomMargin: 8
-      }
+        color: Theme.darkbg
+        width: 200
+        height: window.height
 
-      Column {
-        id: pageList
+        Column {
+          id: pageList
 
-        width: 150
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width - 20
+          height: parent.height - 20
 
-        Repeater {
-          model: Object.entries(root.sections)
+          Repeater {
+            model: Object.entries(root.sections)
 
-          Column {
-            id: section
-
-            required property var modelData
-
-            Item {
-              height: Theme.fontSize + 8
+            Column {
+              id: section
               width: pageList.width
+              topPadding: index === 0 ? 0 : 20
 
-              Rectangle {
-                height: 1
-                width: parent.width
-                color: Theme.fg
-                anchors.verticalCenter: parent.verticalCenter
+              required property var modelData
+              required property var index
+
+              Item {
+                height: 28
+                width: pageList.width - 20
+                anchors.horizontalCenter: parent.horizontalCenter
 
                 Rectangle {
-                  color: Theme.bg
-                  width: sectionLabel.width + 8
-                  height: Theme.fontSize
-                  anchors.horizontalCenter: parent.horizontalCenter
+                  height: 1
+                  width: parent.width
+                  color: Theme.surface0
                   anchors.verticalCenter: parent.verticalCenter
 
-                  Label {
-                    id: sectionLabel
-
+                  Rectangle {
+                    color: Theme.darkbg
+                    width: sectionLabel.width + 8
+                    height: Theme.fontSize
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: `${section.modelData[1].icon} ${section.modelData[0]}`
+
+                    Label {
+                      id: sectionLabel
+
+                      anchors.verticalCenter: parent.verticalCenter
+                      text: section.modelData[0]
+                      color: Theme.overlay1
+                      font.pixelSize: Math.round(Theme.fontSize / 7 * 6)
+                    }
                   }
                 }
               }
-            }
 
-            Repeater {
-              model: section.modelData[1].items
+              Repeater {
+                model: section.modelData[1].items
 
-              Label {
-                id: page
+                Rectangle {
+                  id: page
 
-                required property var modelData
+                  readonly property bool selected: root.selectedPage === modelData.name
 
-                text: modelData
-                color: root.selectedPage === modelData ? Theme.accent : Theme.fg
+                  color: selected ? Theme.surface0 : ca.hovered ? Theme.withOpacity(Theme.surface0, 0.5) : Theme.transparent
+                  width: parent.width
+                  height: 35
+                  radius: Theme.rounding
 
-                ClickArea {
-                  onClicked: {
-                    root.selectedPage = page.modelData
-                    root.selectedSection = section.modelData[0]
+                  required property var modelData
+
+                  Row {
+                    id: lc
+
+                    readonly property color textColor: page.selected ? Theme.accent : ca.hovered ? Theme.fg : Theme.subtext0
+
+                    width: parent.width - 20
+                    height: parent.height
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 10
+
+                    Item {
+                      width: 20
+                      height: parent.height
+
+                      Label {
+                        text: page.modelData.icon
+                        font.pixelSize: Math.round(Theme.fontSize * 9 / 7)
+                        anchors.centerIn: parent
+                        color: lc.textColor
+                      }
+                    }
+
+                    Label {
+                      text: page.modelData.name
+                      color: lc.textColor
+                      anchors.verticalCenter: parent.verticalCenter
+                    }
                   }
-                }
 
-                Behavior on color {
-                  ColorAnim {}
+                  ClickArea {
+                    id: ca
+
+                    onClicked: {
+                      root.selectedPage = page.modelData.name
+                      root.selectedSection = section.modelData[0]
+                    }
+                  }
+
+                  Behavior on color {
+                    ColorAnim {}
+                  }
                 }
               }
             }
@@ -143,10 +234,19 @@ Loader {
         height: parent.height
       }
 
-      Loader {
-        width: window.width - pageList.width - 25
+      Item {
+        width: window.width - sidebar.width - 1
         height: parent.height
-        source: `${root.selectedSection.toLowerCase()}/${root.selectedPage.replace(' ', '')}.qml`
+
+        Loader {
+          anchors {
+            fill: parent
+            leftMargin: 32
+            rightMargin: 32
+            topMargin: 28
+          }
+          source: `${root.selectedSection.toLowerCase()}/${root.selectedPage.replace(' ', '')}.qml`
+        }
       }
     }
   }

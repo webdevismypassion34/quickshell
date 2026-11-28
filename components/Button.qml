@@ -10,6 +10,7 @@ Rectangle {
   property bool hovered: false
   property color hoverColor: accentColor
   property bool active: true
+  property color textColor: Theme.fg
   border.width: 0
   border.color: Theme.border
 
@@ -28,6 +29,7 @@ Rectangle {
     id: label
     anchors.centerIn: parent
     text: root.text
+    color: root.textColor
   }
 
   MouseArea {

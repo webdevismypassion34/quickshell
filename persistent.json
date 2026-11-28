@@ -11,5 +11,6 @@
   "keyboardMethod": "keyboard-us",
   "tapToClick": true,
   "sensitivity": 0,
-  "animationsEnabled": false
+  "animationsEnabled": false,
+  "animDuration": 300
 }

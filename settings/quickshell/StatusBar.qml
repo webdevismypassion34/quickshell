@@ -26,8 +26,14 @@ Column {
   Column {
     spacing: 4
 
-    SettingsRow {
-      label: 'Side:'
+    Row {
+      spacing: 5
+
+      Label {
+        width: 120
+        anchors.verticalCenter: parent.verticalCenter
+        text: 'Side:'
+      }
 
       Select {
         id: sideSelect
@@ -45,8 +51,14 @@ Column {
     }
   }
 
-  SettingsRow {
-    label: 'Bar Height:'
+  Row {
+    spacing: 5
+
+    Label {
+      width: 120
+      anchors.verticalCenter: parent.verticalCenter
+      text: 'Bar Height:'
+    }
 
     Slider {
       width: 100
