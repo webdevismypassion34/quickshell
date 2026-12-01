@@ -51,9 +51,9 @@ Singleton {
   readonly property int notificationInnerMargin: 10
 
   // font
-  readonly property string fontFamily: "JetBrainsMono Nerd Font Propo"
-  readonly property int fontType: Font.Bold
-  readonly property int fontSize: 14
+  property string fontFamily: Settings.persistent.fontFamily ?? "JetBrainsMono Nerd Font Propo"
+  property int fontType: Settings.persistent.fontType ?? Font.Bold
+  property int fontSize: Settings.persistent.fontSize ?? 14
 
   // animations
   readonly property int animDuration: Settings.animationsEnabled ? Settings.animDuration : 0

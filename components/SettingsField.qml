@@ -53,7 +53,8 @@ Item {
         slider: sliderComponent,
         toggle: toggleComponent,
         select: selectComponent,
-        dir: dirComponent
+        dir: dirComponent,
+        font: fontComponent
       })[root.setting.type]
 
     Component {
@@ -98,6 +99,16 @@ Item {
         value: root.target[root.field]
 
         onAccepted: path => value = path
+      }
+    }
+
+    Component {
+      id: fontComponent
+
+      FontPicker {
+        value: root.target[root.field]
+
+        onAccepted: family => value = family
       }
     }
   }

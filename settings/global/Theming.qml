@@ -50,6 +50,24 @@ Column {
     },
   ]
 
+  readonly property var textFields: [
+    {
+      target: Theme,
+      field: 'fontFamily',
+      setting: { label: 'Font', type: 'font' }
+    },
+    {
+      target: Theme,
+      field: 'fontSize',
+      setting: { label: 'Size', type: 'slider', data: { min: 8, max: 32, units: 'px' } }
+    },
+    {
+      target: Theme,
+      field: 'fontType',
+      setting: { label: 'Weight', type: 'slider', data: { min: 100, max: 900, step: 100 } }
+    },
+  ]
+
   readonly property var motionFields: [
     {
       target: Settings,
@@ -88,6 +106,7 @@ Column {
       Theme.accent = Theme.selectedTheme[accentSelect.displayText.toLowerCase()]
 
       layoutGroup.commit()
+      textGroup.commit()
       motionGroup.commit()
 
       Theme.changeGlobalTheme()
@@ -165,6 +184,13 @@ Column {
 
       name: 'Layout'
       fields: root.layoutFields
+    }
+
+    SettingsGroup {
+      id: textGroup
+
+      name: 'Text'
+      fields: root.textFields
     }
 
     SettingsGroup {

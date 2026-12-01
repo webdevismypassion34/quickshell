@@ -18,8 +18,8 @@ Rectangle {
 
   radius: Theme.rounding
   color: hovered ? Theme.withOpacity(hoverColor, 1) : Theme.withOpacity(accentColor, 0.6)
-  width: label.implicitWidth + 30
-  height: 35
+  implicitWidth: label.implicitWidth + 30
+  implicitHeight: 35
 
   Behavior on color {
     ColorAnim {}
