@@ -11,6 +11,9 @@
   "keyboardMethod": "keyboard-us",
   "tapToClick": true,
   "sensitivity": 0,
-  "animationsEnabled": false,
-  "animDuration": 300
+  "animationsEnabled": true,
+  "animDuration": 300,
+  "fontFamily": "JetBrainsMono Nerd Font Propo",
+  "fontType": 700,
+  "fontSize": 14
 }

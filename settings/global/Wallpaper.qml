@@ -16,6 +16,26 @@ Column {
 
   property string selected: ''
   property var wallpapers: []
+  property string backend: 'awww' // @TODO add more options, wire up hyprpaper
+
+  readonly property int gridSpacing: 4
+  readonly property real tileWidth: (root.width - root.gridSpacing * 3) / 4
+  readonly property real tileHeight: root.tileWidth * 9 / 16
+
+  readonly property var filteredWallpapers: root.wallpapers.filter(item => item && (item.includes('.png') || item.includes('.jp')))
+
+  readonly property var sourceFields: [
+    {
+      target: root,
+      field: 'backend',
+      setting: { label: 'Backend', type: 'select', data: { options: ['awww', 'hyprpaper'] } }
+    },
+    {
+      target: Settings,
+      field: 'wallpaperDir',
+      setting: { label: 'Folder', type: 'dir' }
+    },
+  ]
 
   Component.onCompleted: {
     Utils.exec(['awww', 'query', '--json'], stdout => {
@@ -38,160 +58,114 @@ Column {
 
   SettingsHeader {
     name: 'Wallpaper'
+    applyButton: true
+    onApplyClicked: sourceGroup.commit()
   }
 
-  Column {
-    spacing: 4
+  SettingsGroup {
+    id: sourceGroup
 
-    Row {
-      spacing: 5
+    name: 'Source'
+    fields: root.sourceFields
+  }
 
-      Label {
-        width: 120
-        anchors.verticalCenter: parent.verticalCenter
-        text: 'Backend:'
-      }
+  SettingsHeader {
+    name: 'Current'
+    group: true
+  }
 
-      Select {
-        id: backendSelect
+  ClippingRectangle {
+    id: wallpaper
 
-        width: 120
-        options: ['awww', 'hyprpaper'] // @TODO add more options, wire up hyprpaper
-        currentIndex: 0
-      }
+    color: Theme.bg
+    width: parent.width
+    height: image.status === Image.Ready ? width * image.implicitHeight / image.implicitWidth : width * 9 / 16
+    radius: Theme.rounding
+
+    border {
+      width: 1
+      color: Theme.border
     }
 
-    Row {
-      spacing: 5
+    Image {
+      id: image
 
-      Label {
-        width: 120
-        anchors.verticalCenter: parent.verticalCenter
-        text: 'Wallpaper Dir:'
-      }
-
-      DirSelect {
-        value: Settings.wallpaperDir
-
-        onAccepted: path => {
-          Settings.wallpaperDir = path
-          Settings.persistent.wallpaperDir = path
-        }
-      }
+      anchors.fill: parent
+      source: root.selected
+      fillMode: Image.PreserveAspectFit
+      smooth: true
+      mipmap: true
+      asynchronous: true
     }
+  }
 
-    Row {
-      spacing: 5
+  Label {
+    text: root.selected.split('/').pop()
+  }
 
-      Column {
-        id: wallpaperBig
+  // ez bottom margin
+  Rectangle {
+    color: Theme.transparent
+    height: 10
+    width: 1
+  }
 
-        ClippingRectangle {
-          id: wallpaper
+  SettingsHeader {
+    name: 'Wallpapers'
+    group: true
+  }
 
-          readonly property int ratioScale: 20
+  Grid {
+    width: parent.width
+    columns: 4
+    spacing: root.gridSpacing
 
-          color: Theme.bg
-          width: 16 * ratioScale
-          height: 9 * ratioScale
-          radius: Theme.rounding
+    Repeater {
+      model: root.filteredWallpapers
 
-          border {
-            width: 1
-            color: Theme.border
-          }
+      ClippingRectangle {
+        id: wallpaperSmall
 
-          Image {
-            anchors.fill: parent
-            source: root.selected
-            smooth: true
-            mipmap: true
-            asynchronous: true
-            sourceSize: Qt.size(wallpaper.width, wallpaper.height)
+        required property string modelData
+
+        color: Theme.bg
+        width: root.tileWidth
+        height: root.tileHeight
+        radius: Theme.rounding
+
+        border {
+          width: 1
+          color: wallpaperSelect.hovered ? Theme.accent : Theme.border
+
+          Behavior on color {
+            ColorAnim {}
           }
         }
 
-        Label {
-          text: root.selected.split('/').pop()
-          anchors.horizontalCenter: parent.horizontalCenter
+        Image {
+          anchors.fill: parent
+          source: Settings.wallpaperDir + '/' + wallpaperSmall.modelData
+          smooth: true
+          mipmap: true
+          asynchronous: true
+          sourceSize: Qt.size(wallpaperSmall.width, wallpaperSmall.height)
         }
-      }
 
-      Flickable {
-        width: root.width - wallpaperBig.width - 5
-        height: 180
-
-        clip: true
-        contentWidth: cols.width
-        contentHeight: height
-        flickableDirection: Flickable.HorizontalFlick
-
-        Row {
-          id: cols
-
-          spacing: 2
-
-          Repeater {
-            model: root.wallpapers.filter(item => item && (item.includes('.png') || item.includes('.jp'))).reduce((cols, item, i) => {
-              if (i % 3 === 0)
-                cols.push([item])
-              else
-                cols[cols.length - 1].push(item)
-              return cols
-            }, [])
-
-            Column {
-              id: col
-
-              required property var modelData
-
-              spacing: 2
-
-              Repeater {
-                model: col.modelData
-
-                ClippingRectangle {
-                  id: wallpaperSmall
-
-                  required property string modelData
-                  readonly property real ratioScale: (180 - 2 * 2) / 3 / 9
-
-                  color: Theme.bg
-                  width: 16 * ratioScale
-                  height: 9 * ratioScale
-                  radius: Theme.rounding
-
-                  border {
-                    width: 1
-                    color: wallpaperSelect.hovered ? Theme.accent : Theme.border
-
-                    Behavior on color {
-                      ColorAnim {}
-                    }
-                  }
-
-                  Image {
-                    anchors.fill: parent
-                    source: Settings.wallpaperDir + '/' + wallpaperSmall.modelData
-                    smooth: true
-                    mipmap: true
-                    asynchronous: true
-                    sourceSize: Qt.size(wallpaperSmall.width, wallpaperSmall.height)
-                  }
-
-                  ClickArea {
-                    id: wallpaperSelect
-                    onClicked: () => {
-                      Utils.exec(['awww', 'img', Settings.wallpaperDir + '/' + wallpaperSmall.modelData])
-                      root.selected = Settings.wallpaperDir + '/' + wallpaperSmall.modelData
-                    }
-                  }
-                }
-              }
-            }
+        ClickArea {
+          id: wallpaperSelect
+          onClicked: () => {
+            Utils.exec(['awww', 'img', Settings.wallpaperDir + '/' + wallpaperSmall.modelData])
+            root.selected = Settings.wallpaperDir + '/' + wallpaperSmall.modelData
           }
         }
       }
     }
+  }
+
+  // ez bottom margin
+  Rectangle {
+    color: Theme.transparent
+    height: 10
+    width: 1
   }
 }

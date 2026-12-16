@@ -5,23 +5,25 @@ Item {
   id: root
 
   width: parent.width
-  height: content.height + 36
+  height: content.height + (root.group ? 8 : 36)
 
   required property string name
   property bool applyButton: false
+  property bool group: false
   signal applyClicked
 
   Item {
     id: content
 
     width: parent.width
-    height: Math.max(applyBtn.height, label.height)
+    height: Math.max(root.applyButton ? applyBtn.height : 0, label.height)
 
     Label {
       id: label
       text: root.name
       anchors.verticalCenter: parent.verticalCenter
-      font.pixelSize: Theme.fontSize * 2
+      color: root.group ? Theme.subtext0 : Theme.fg
+      font.pixelSize: root.group ? Theme.fontSize - 2 : Theme.fontSize * 2
     }
 
     Button {

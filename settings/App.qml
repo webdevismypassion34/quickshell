@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import ".."
 import "../components"
@@ -78,11 +79,20 @@ Loader {
           name: 'Notifications',
           icon: '󰂜'
         },
+        {
+          name: 'Lyric Data',
+          icon: '󱝠'
+        }
       ]
     }
   }
   property var selectedPage: Object.values(sections)[0].items[0].name
   property var selectedSection: Object.entries(sections)[0][0]
+
+  function navigate(section, tab) {
+    selectedSection = section
+    selectedPage = tab
+  }
 
   function open() {
     root.active = true
@@ -212,8 +222,7 @@ Loader {
                     id: ca
 
                     onClicked: {
-                      root.selectedPage = page.modelData.name
-                      root.selectedSection = section.modelData[0]
+                      root.navigate(section.modelData[0], page.modelData.name)
                     }
                   }
 
@@ -238,14 +247,28 @@ Loader {
         width: window.width - sidebar.width - 1
         height: parent.height
 
-        Loader {
+        Flickable {
+          id: pageFlick
+
           anchors {
             fill: parent
             leftMargin: 32
             rightMargin: 32
             topMargin: 28
           }
-          source: `${root.selectedSection.toLowerCase()}/${root.selectedPage.replace(' ', '')}.qml`
+          clip: true
+          boundsBehavior: Flickable.StopAtBounds
+          contentWidth: width
+          contentHeight: pageLoader.item?.implicitHeight ?? 0
+
+          Loader {
+            id: pageLoader
+
+            width: pageFlick.width
+            source: `${root.selectedSection.toLowerCase()}/${root.selectedPage.replace(' ', '')}.qml`
+          }
+
+          ScrollBar.vertical: ScrollBar {}
         }
       }
     }

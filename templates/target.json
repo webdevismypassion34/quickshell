@@ -1,9 +1,14 @@
 {
   "targets": [
     {
-      "template": "kitty.conf",
+      "template": "kitty-theme.conf",
       "target": "%C/kitty/themes/Quickshell.conf",
       "posthook": "kitty +kitten themes --reload-in=all Quickshell"
+    },
+    {
+      "template": "kitty.conf",
+      "target": "%C/kitty/quickshell.conf",
+      "posthook": "kitten @ load-config"
     },
     {
       "template": "discord.css",

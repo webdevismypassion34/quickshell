@@ -9,16 +9,22 @@ import "../animations"
 ComboBox {
   id: select
 
-  required property var options
+  property var options: []
+  property bool previewFont: false
 
   model: options
 
+  implicitWidth: Math.max(background.implicitWidth, contentItem.implicitWidth + leftPadding + rightPadding)
+  implicitHeight: Math.max(background.implicitHeight, contentItem.implicitHeight + topPadding + bottomPadding)
+
   contentItem: Label {
     text: select.displayText
+    font.family: select.previewFont ? select.displayText : Theme.fontFamily
+    elide: Text.ElideRight
     leftPadding: 8
     topPadding: 8
     bottomPadding: 8
-    rightPadding: 8
+    rightPadding: select.indicator.implicitWidth + 16
   }
 
   indicator: Label {
@@ -95,7 +101,9 @@ ComboBox {
 
     contentItem: Label {
       text: del.modelData
+      font.family: select.previewFont ? del.modelData : Theme.fontFamily
       color: Theme.fg
+      elide: Text.ElideRight
       verticalAlignment: Text.AlignVCenter
       leftPadding: 8
     }

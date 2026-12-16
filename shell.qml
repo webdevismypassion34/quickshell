@@ -43,6 +43,10 @@ Scope {
     function open(): void {
       settings.open()
     }
+
+    function nav(section: string, tab: string): void {
+      settings.navigate(section, tab)
+    }
   }
 
   // contents

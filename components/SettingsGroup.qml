@@ -22,10 +22,9 @@ Column {
     })
   }
 
-  Label {
-    text: root.name
-    color: Theme.subtext0
-    font.pixelSize: Theme.fontSize - 2
+  SettingsHeader {
+    name: root.name
+    group: true
   }
 
   Rectangle {

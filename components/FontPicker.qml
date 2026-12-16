@@ -1,19 +1,20 @@
-import QtQuick.Dialogs
+import Quickshell.Io
+import "."
 
-Button {
-  id: fontSelect
+Select {
+  id: root
 
-  property string value: ''
+  property var fonts: []
 
-  signal accepted(string path)
+  model: root.fonts
+  previewFont: true
 
-  border.width: 1
-  text: ` ${value.length > 18 ? value.slice(0, 18) + '…' : value}`
+  Process {
+    running: true
+    command: ['fc-list', ':lang=en', 'family']
 
-  onClicked: fontDialog.open()
-
-  FontDialog {
-    id: fontDialog
-    onAccepted: fontSelect.accepted(selectedFont.family)
+    stdout: StdioCollector {
+      onStreamFinished: root.fonts = [...new Set(text.split('\n').map(line => line.split(',')[0].trim()).filter(Boolean))].sort()
+    }
   }
 }

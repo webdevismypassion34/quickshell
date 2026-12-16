@@ -79,7 +79,7 @@ Singleton {
     blockLoading: true
   }
 
-  function applyTarget(t) {
+  function applyTarget(t, onDone) {
     const {
       template,
       target,
@@ -108,14 +108,22 @@ Singleton {
       const targetFile = target.replace('%C', Settings.home)
 
       Utils.exec({
-        command: ['sh', '-c', `mkdir -p "$(dirname '${targetFile}')" && printf '%s' '${content.replace(/'/g, "'\\''")}' > ${targetFile} && ${posthook}`]
-      })
+        command: ['sh', '-c', `mkdir -p "$(dirname '${targetFile}')" && printf '%s' '${content.replace(/'/g, "'\\''")}' > '${targetFile}' && ${posthook}`]
+      }, onDone ?? (() => {}))
     })
+  }
+
+  function applyTargetsSequential(targets) {
+    if (!targets.length)
+      return
+
+    const [first, ...rest] = targets
+    root.applyTarget(first, () => root.applyTargetsSequential(rest))
   }
 
   // regenerate only the target(s) built from one template, e.g. 'hyprland.lua' - leaves everything else (kitty, discord, librewolf...) untouched
   function applyTemplate(templateName) {
-    JSON.parse(targetsFile.text()).targets.filter(t => t.template === templateName).forEach(root.applyTarget)
+    root.applyTargetsSequential(JSON.parse(targetsFile.text()).targets.filter(t => t.template === templateName))
   }
 
   function changeGlobalTheme(theme) {
@@ -123,7 +131,10 @@ Singleton {
     Settings.persistent.currentAccent = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple',].find(v => selectedTheme[v] === Theme.accent)
     Settings.persistent.rounding = root.rounding
     Settings.persistent.outsideMargin = root.outsideMargin
+    Settings.persistent.fontFamily = root.fontFamily
+    Settings.persistent.fontSize = root.fontSize
+    Settings.persistent.fontType = root.fontType
 
-    JSON.parse(targetsFile.text()).targets.forEach(root.applyTarget)
+    root.applyTargetsSequential(JSON.parse(targetsFile.text()).targets)
   }
 }

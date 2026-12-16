@@ -49,13 +49,15 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     width: loader.implicitWidth
 
-    sourceComponent: ({
+    sourceComponent: root.setting.type === 'custom' ? root.setting.component : ({
         slider: sliderComponent,
         toggle: toggleComponent,
         select: selectComponent,
         dir: dirComponent,
         font: fontComponent
       })[root.setting.type]
+
+    onLoaded: if (root.setting.type === 'custom') loader.item.value = root.target[root.field]
 
     Component {
       id: sliderComponent
@@ -86,7 +88,7 @@ Item {
       Select {
         readonly property string value: currentText
 
-        width: root.setting.data?.width ?? 200
+        implicitWidth: root.setting.data?.width ?? 200
         options: root.setting.data?.options ?? []
         currentIndex: options.indexOf(root.target[root.field])
       }
@@ -106,9 +108,10 @@ Item {
       id: fontComponent
 
       FontPicker {
-        value: root.target[root.field]
+        readonly property string value: currentText
 
-        onAccepted: family => value = family
+        implicitWidth: root.setting.data?.width ?? 220
+        currentIndex: model.indexOf(root.target[root.field])
       }
     }
   }
