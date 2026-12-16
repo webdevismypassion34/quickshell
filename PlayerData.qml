@@ -48,37 +48,55 @@ Singleton {
           return
         }
 
-        const xhr = new XMLHttpRequest()
-        xhr.onreadystatechange = () => {
-          if (xhr.readyState !== XMLHttpRequest.DONE)
-            return
-          if (root.lastTrack !== id)
-            return
-          if (xhr.status !== 200) {
-            return
+        const fetchLrclib = () => {
+          const xhr = new XMLHttpRequest()
+          xhr.onreadystatechange = () => {
+            if (xhr.readyState !== XMLHttpRequest.DONE || root.lastTrack !== id)
+              return
+
+            const data = xhr.status === 200 && JSON.parse(xhr.responseText)
+            if (!data?.syncedLyrics)
+              return
+
+            const lyrics = data.syncedLyrics.split('\n').map(line => {
+              const [, mm, ss, cs, words] = line.match(/\[(..):(..)\.(..)\] ?(.*)/)
+              const time = (+mm) * 60 + (+ss) + (+cs) / 100
+              return [time, words]
+            })
+
+            root.lyrics = { available: true, lyrics }
+            Utils.writeFile(cachePath, JSON.stringify(root.lyrics))
           }
-
-          const data = JSON.parse(xhr.responseText)
-
-          if (!data.syncedLyrics) {
-            return
-          }
-
-          let lyrics = data.syncedLyrics.split('\n').map(line => {
-            const [, mm, ss, cs, words] = line.match(/\[(..):(..)\.(..)\] ?(.*)/)
-            const time = (+mm) * 60 + (+ss) + (+cs) / 100
-            return [time, words]
-          })
-
-          root.lyrics = {
-            available: !!data.syncedLyrics,
-            lyrics: lyrics
-          }
-
-          Utils.writeFile(cachePath, JSON.stringify(root.lyrics))
+          xhr.open('GET', `https://lrclib.net/api/get?track_name=${encodeURIComponent(player.trackTitle)}&artist_name=${encodeURIComponent(player.trackArtist)}`)
+          xhr.send()
         }
-        xhr.open('GET', `https://lrclib.net/api/get?track_name=${encodeURIComponent(player.trackTitle)}&artist_name=${encodeURIComponent(player.trackArtist)}`)
-        xhr.send()
+
+        const search = new XMLHttpRequest()
+        search.onreadystatechange = () => {
+          if (search.readyState !== XMLHttpRequest.DONE || root.lastTrack !== id)
+            return
+
+          const hit = search.status === 200 && JSON.parse(search.responseText).hits[0]
+          if (!hit)
+            return fetchLrclib()
+
+          const song = new XMLHttpRequest()
+          song.onreadystatechange = () => {
+            if (song.readyState !== XMLHttpRequest.DONE || root.lastTrack !== id)
+              return
+
+            const lines = song.status === 200 && JSON.parse(song.responseText).lyrics?.lines
+            if (!lines?.length)
+              return fetchLrclib()
+
+            root.lyrics = { available: true, lyrics: lines.map(line => [line.begin, line.text]) }
+            Utils.writeFile(cachePath, JSON.stringify(root.lyrics))
+          }
+          song.open('GET', `https://lrc.red/s/${hit.isrc}.song.json`)
+          song.send()
+        }
+        search.open('GET', `https://lrc.red/search.json?q=${encodeURIComponent(`${player.trackTitle} ${player.trackArtist}`)}`)
+        search.send()
       })
 
       // art extraction and cache
