@@ -28,12 +28,21 @@ Column {
     {
       target: root,
       field: 'backend',
-      setting: { label: 'Backend', type: 'select', data: { options: ['awww', 'hyprpaper'] } }
+      setting: {
+        label: 'Backend',
+        type: 'select',
+        data: {
+          options: ['awww', 'hyprpaper']
+        }
+      }
     },
     {
       target: Settings,
       field: 'wallpaperDir',
-      setting: { label: 'Folder', type: 'dir' }
+      setting: {
+        label: 'Folder',
+        type: 'dir'
+      }
     },
   ]
 
@@ -77,9 +86,13 @@ Column {
   ClippingRectangle {
     id: wallpaper
 
+    readonly property int maxHeight: 300
+    readonly property real aspectRatio: image.status === Image.Ready ? image.implicitHeight / image.implicitWidth : 9 / 16
+
     color: Theme.bg
-    width: parent.width
-    height: image.status === Image.Ready ? width * image.implicitHeight / image.implicitWidth : width * 9 / 16
+    width: Math.min(parent.width, wallpaper.maxHeight / wallpaper.aspectRatio)
+    height: width * wallpaper.aspectRatio
+    x: (parent.width - width) / 2
     radius: Theme.rounding
 
     border {
@@ -101,6 +114,7 @@ Column {
 
   Label {
     text: root.selected.split('/').pop()
+    anchors.horizontalCenter: parent.horizontalCenter
   }
 
   // ez bottom margin
@@ -149,6 +163,28 @@ Column {
           mipmap: true
           asynchronous: true
           sourceSize: Qt.size(wallpaperSmall.width, wallpaperSmall.height)
+        }
+
+        Rectangle {
+          opacity: wallpaperSelect.hovered ? 1 : 0
+          width: label.width + 10
+          height: label.height + 10
+          color: Theme.darkbg
+          radius: Theme.rounding
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.verticalCenter: parent.verticalCenter
+
+          Behavior on opacity {
+            NumberAnim {}
+          }
+
+          Label {
+            id: label
+
+            text: wallpaperSmall.modelData
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+          }
         }
 
         ClickArea {
