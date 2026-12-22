@@ -32,6 +32,14 @@ Singleton {
 
   property bool censorWifiNames: false
 
+  function buildMonitorsBlock(monitors) {
+    return Object.entries(monitors ?? {}).map(([name, cfg]) => cfg.enabled
+      ? `hl.monitor({ output = "${name}", mode = "${cfg.mode.replace(/Hz$/, '')}" })`
+      : `hl.monitor({ output = "${name}", disabled = true })`).join('\n')
+  }
+
+  property string monitorsBlock: buildMonitorsBlock(persistent.monitors)
+
   property string statusBarSide: persistent.statusBarSide ?? 'top'
 
   property string accelProfile: persistent.accelProfile ?? 'flat'

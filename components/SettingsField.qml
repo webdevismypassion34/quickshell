@@ -54,7 +54,8 @@ Item {
         toggle: toggleComponent,
         select: selectComponent,
         dir: dirComponent,
-        font: fontComponent
+        font: fontComponent,
+        info: infoComponent
       })[root.setting.type]
 
     onLoaded: if (root.setting.type === 'custom') loader.item.value = root.target[root.field]
@@ -112,6 +113,16 @@ Item {
 
         implicitWidth: root.setting.data?.width ?? 220
         currentIndex: model.indexOf(root.target[root.field])
+      }
+    }
+
+    Component {
+      id: infoComponent
+
+      AnimLabel {
+        readonly property var value: text
+
+        text: `${root.target[root.field]}`
       }
     }
   }

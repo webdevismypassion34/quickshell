@@ -72,6 +72,8 @@ Singleton {
     id: targetsFile
     path: `${Settings.configDir}/templates/target.json`
     blockLoading: true
+    watchChanges: true
+    onFileChanged: reload()
   }
 
   FileView {

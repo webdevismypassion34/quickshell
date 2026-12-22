@@ -31,6 +31,16 @@
       "posthook": "hyprctl reload"
     },
     {
+      "template": "monitors.lua",
+      "target": "%C/hypr/modules/quickshell-monitors.lua",
+      "posthook": "hyprctl reload"
+    },
+    {
+      "template": "spicetify.ini",
+      "target": "%C/spicetify/Themes/Quickshell/color.ini",
+      "posthook": "spicetify -q config current_theme Quickshell color_scheme quickshell replace_colors 1 inject_css 0 inject_theme_js 0 && spicetify -q -n refresh && python3 ~/.config/quickshell/scripts/spotify_reload.py"
+    },
+    {
       "template": "userstyle.css",
       "target": "%C/librewolf/librewolf/h7md6foa.default-default/chrome/userContent.css",
       "posthook": "true"

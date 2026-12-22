@@ -1,4 +1,4 @@
-hl.config({ 
+hl.config({
   general = { 
     gaps_in = $insideMargin,
     gaps_out = $outsideMargin,

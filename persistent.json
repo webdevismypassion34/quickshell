@@ -1,5 +1,5 @@
 {
-  "currentTheme": "CatppuccinMocha",
+  "currentTheme": "CatppuccinMacchiato",
   "currentAccent": "purple",
   "vpnLocation": "Tokyo",
   "rounding": 5,
@@ -15,5 +15,15 @@
   "animDuration": 300,
   "fontFamily": "JetBrainsMono Nerd Font Propo",
   "fontType": 700,
-  "fontSize": 14
+  "fontSize": 14,
+  "monitors": {
+    "HDMI-A-1": {
+      "enabled": true,
+      "mode": "2560x1440@120Hz"
+    },
+    "DP-1": {
+      "enabled": true,
+      "mode": "3840x2160@240Hz"
+    }
+  }
 }
