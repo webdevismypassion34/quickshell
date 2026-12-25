@@ -3,9 +3,11 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import "../.."
 import "../../components"
 import "../../theme"
@@ -152,32 +154,56 @@ Column {
     Repeater {
       model: root.monitors
 
-      Rectangle {
+      Item {
+        id: m
+
         required property var modelData
 
-        x: modelData.x / monitorDisplay.smaller * monitorDisplay.fitScale
-        y: modelData.y / monitorDisplay.smaller * monitorDisplay.fitScale
-        width: modelData.width / modelData.scale / monitorDisplay.smaller * monitorDisplay.fitScale
-        height: modelData.height / modelData.scale / monitorDisplay.smaller * monitorDisplay.fitScale
+        x: Math.round(modelData.x / monitorDisplay.smaller * monitorDisplay.fitScale)
+        y: Math.round(modelData.y / monitorDisplay.smaller * monitorDisplay.fitScale)
+        width: Math.round(modelData.width / modelData.scale / monitorDisplay.smaller * monitorDisplay.fitScale)
+        height: Math.round(modelData.height / modelData.scale / monitorDisplay.smaller * monitorDisplay.fitScale)
 
-        color: Theme.surface0 // @TODO make it show monitor content (blurred?)
-        radius: Theme.rounding
-        border.width: 1
-        border.color: root.selected === modelData.name ? Theme.accent : Theme.border
+        ClippingRectangle {
+          anchors.fill: parent
+          radius: Theme.rounding
+          color: Theme.transparent
+
+          ScreencopyView {
+            anchors.fill: parent
+            captureSource: Quickshell.screens[m.modelData.id]
+            live: true
+
+            layer.enabled: true
+            layer.effect: MultiEffect {
+              blurEnabled: true
+              blur: 1
+              blurMax: 32
+            }
+          }
+        }
 
         Label {
           anchors.centerIn: parent
           horizontalAlignment: Text.AlignHCenter
           renderType: Text.QtRendering
-          text: `${parent.modelData.name}\n${parent.modelData.width} x ${parent.modelData.height}\n${Math.round(parent.modelData.lastIpcObject.refreshRate)}hz`
+          text: `${m.modelData.name}\n${m.modelData.width} x ${m.modelData.height}\n${Math.round(m.modelData.lastIpcObject.refreshRate)}hz`
+        }
+
+        Rectangle {
+          anchors.fill: parent
+          radius: Theme.rounding
+          color: Theme.transparent
+          border.width: 1
+          border.color: root.selected === m.modelData.name ? Theme.accent : Theme.border
+
+          Behavior on border.color {
+            ColorAnim {}
+          }
         }
 
         ClickArea {
-          onClicked: root.selected = parent.modelData.name
-        }
-
-        Behavior on border.color {
-          ColorAnim {}
+          onClicked: root.selected = m.modelData.name
         }
       }
     }
